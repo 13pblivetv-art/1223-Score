@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Race Overlay</title>
+<style>
+html,body{margin:0;width:1920px;height:1080px;background:transparent;font-family:Arial Black;overflow:hidden;}
+.overlay-bar{position:absolute;top:25px;left:25px;display:flex;gap:10px;align-items:flex-start;}
+.entry{display:flex;align-items:flex-start;}
+.label{background:red;color:white;font-size:14px;font-weight:900;padding:10px;border-radius:4px 0 0 4px;}
+.box{background:white;padding:6px 12px;display:flex;align-items:center;gap:8px;border-radius:0 4px 4px 0;}
+.time{font-size:26px;font-weight:900;color:black;}
+.name{color:red;font-size:20px;border-left:2px solid #ccc;padding-left:8px;}
+.meta{font-size:13px;font-weight:900;text-align:center;margin-top:2px;}
+</style>
+</head>
+<body>
+<div class="overlay-bar">
+<div class="entry"><div class="label">SHIFT</div><div class="box"><span class="time" id="shift">0</span></div></div>
+<div class="entry"><div class="label">RACE</div><div class="box"><span class="time" id="race">0</span></div></div>
+<div id="leaders"></div>
+<div class="entry"><div class="label">PREV</div><div class="box"><span class="time" id="prev">--</span></div></div>
+</div>
+<script>
+function load(){
+let data=JSON.parse(localStorage.getItem("raceData")||"[]")
+let meta=JSON.parse(localStorage.getItem("raceMeta")||"{\"s\":0,\"r\":0}")
+let prev=localStorage.getItem("lastTime")||"--"
+let show=localStorage.getItem("showNames")==="true"
+document.getElementById("shift").innerText=meta.s
+document.getElementById("race").innerText=meta.r
+document.getElementById("prev").innerText=prev
+let out=""
+let label=["1ST","2ND","3RD"]
+data.slice(0,3).forEach((e,i)=>{
+out+=`<div class="entry"><div class="label">${label[i]}</div><div><div class="box"><span class="time">${e.time}</span>${show && e.name ? `<span class="name">${e.name}</span>`:""}</div><div class="meta">${e.s}-${e.r}</div></div></div>`
+})
+document.getElementById("leaders").innerHTML=out
+}
+setInterval(load,400)
+load()
+</script>
+</body>
+</html>
